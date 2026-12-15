@@ -29,10 +29,17 @@ export const register: Register = on => {
     const { Box, Text, Markdown } = $.ui.resolve(e)
     const segments = splitSegments(e.props.text)
 
+    // The last segment is drawn by the chain beneath, given that segment's text,
+    // so mods beneath this one (a timestamp under the reply, say) still run once
+    // for the reply, whichever order the mods load in.
+    const last = segments.length - 1
+    const beneath = await next({ ...e, props: { ...e.props, text: segments[last]?.text ?? '' } })
+
     return (
       <Box flexDirection="column" gap={1}>
-        {segments.map(s =>
-          s.kind === 'action' ? (
+        {segments.map((s, i) => {
+          const body = i === last ? beneath : <Markdown text={s.text} />
+          return s.kind === 'action' ? (
             <Box
               flexDirection="column"
               borderStyle="round"
@@ -42,12 +49,12 @@ export const register: Register = on => {
               <Text color="warning" weight="bold">
                 ▶ ACTION NEEDED
               </Text>
-              <Markdown text={s.text} />
+              {body}
             </Box>
           ) : (
-            <Markdown text={s.text} />
-          ),
-        )}
+            body
+          )
+        })}
       </Box>
     )
   })
