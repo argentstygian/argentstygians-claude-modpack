@@ -1,0 +1,24 @@
+{
+  "name": "argentstygians-claude-modpack",
+  "owner": { "name": "argentstygian", "url": "https://github.com/argentstygian" },
+  "metadata": {
+    "description": "Quality-of-life mods for Claude Code and the Claude desktop app: message timestamps and highlighted action requests."
+  },
+  "plugins": [
+    {
+      "name": "chat-timestamps",
+      "source": "./plugins/chat-timestamps",
+      "description": "Shows the date and time under every user and Claude message in the transcript."
+    },
+    {
+      "name": "action-highlight",
+      "source": "./plugins/action-highlight",
+      "description": "Makes Claude flag requests for you with 'Action needed:' and draws them in an amber box."
+    },
+    {
+      "name": "modpack-all",
+      "source": "./plugins/modpack-all",
+      "description": "Installs every mod in this pack at once."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "action-highlight",
+  "version": "0.1.0",
+  "description": "Makes Claude flag every request for you with 'Action needed:' and draws those paragraphs in a highlighted amber box.",
+  "author": { "name": "argentstygian", "url": "https://github.com/argentstygian" },
+  "license": "MIT"
+}
