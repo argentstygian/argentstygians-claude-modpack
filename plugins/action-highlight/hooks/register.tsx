@@ -15,10 +15,19 @@ const INSTRUCTION = {
 } as const
 
 export const register: Register = on => {
-  on('prompt.compose', async ($, e, next) => {
-    const result = await next(e)
+  // The rule rides on every submitted prompt as hidden context rather than as a
+  // prompt.compose section: org mods in a higher tier (cc-plugin-sec-default)
+  // run first and send prompt.compose on past user mods, so a compose hook here
+  // never runs and the model never learns the rule.
+  on('prompt.submit', async ($, e, next) => {
+    const context = e.context ?? []
 
-    return { sections: [...result.sections, INSTRUCTION] }
+    // Attach once, even if another copy of this rule is already in the chain.
+    if (context.includes(INSTRUCTION.text)) {
+      return next(e)
+    }
+
+    return next({ ...e, context: [...context, INSTRUCTION.text] })
   })
 
   on('ui.render', { component: 'AssistantMessage' }, async ($, e, next) => {

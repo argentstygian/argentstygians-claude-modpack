@@ -107,20 +107,17 @@ test('a reply with no action is left to the engine', async ($, on) => {
   await ui.unmount()
 })
 
-test('the system prompt gains the rule, last', async ($, on) => {
-  on('prompt.compose', () => ({
-    sections: [{ id: 'intro', text: 'You are Claude.', scope: 'shared' }],
-  }))
+test('every submitted prompt carries the rule as context, once', async ($, on) => {
+  const seen: (readonly string[] | undefined)[] = []
+  // stands in for the engine beneath: records the context that arrived
+  on('prompt.submit', ($, e) => {
+    seen.push(e.context)
 
-  const result = await $.prompt.compose({
-    model: 'claude-opus-5-5',
-    promptModel: 'claude-opus-5-5',
-    surfaces: ['desktop'],
-    tools: [],
-    outputStyle: null,
-    traits: [],
+    return { text: e.text, context: e.context }
   })
-  const ids = result.sections.map(s => s.id)
 
-  expect(ids).toEqual(['intro', 'action-highlight:rule'])
+  await $.prompt.submit({ text: 'check the build', wait: false, origin: { kind: 'composer' } })
+
+  expect(seen).toHaveLength(1)
+  expect(seen[0]?.filter(c => c.includes('`**Action needed:**`'))).toHaveLength(1)
 })
